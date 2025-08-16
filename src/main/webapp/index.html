@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html ng-app="pizzaApp">
+<head>
+    <title>AngularJS Pizza Order</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="app.js"></script>
+</head>
+<body ng-controller="PizzaCtrl">
+    <div class="container">
+        <div ng-show="currentStep === 1">
+            <h1>Welcome to Angular Pizza!</h1>
+            <div class="pizza-menu">
+                <div class="pizza-item" ng-repeat="pizza in pizzas" ng-click="selectPizza(pizza)">
+                    <img ng-src="img/pizza{{$index+1}}.jpeg" alt="{{pizza.name}}">
+                    <h3>{{pizza.name}}</h3>
+                    <p>{{pizza.description}}</p>
+                    <span class="price">${{pizza.basePrice}}</span>
+                </div>
+            </div>
+            <button class="btn-next" ng-click="nextStep()">Customize Your Pizza</button>
+        </div>
+
+        <div ng-show="currentStep === 2">
+            <h1>Customize Your {{selectedPizza.name}}</h1>
+            <div class="customize-section">
+                <h3>Size</h3>
+                <div class="option" ng-repeat="size in sizes" 
+                     ng-class="{selected: selectedSize === size}" 
+                     ng-click="selectSize(size)">
+                    {{size.name}} (+${{size.price}})
+                </div>
+            </div>
+
+            <div class="customize-section">
+                <h3>Toppings ($1 each)</h3>
+                <div class="option" ng-repeat="topping in toppings" 
+                     ng-class="{selected: isToppingSelected(topping)}" 
+                     ng-click="toggleTopping(topping)">
+                    {{topping}}
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h3>Your Order</h3>
+                <p>{{selectedPizza.name}} - {{selectedSize.name}}</p>
+                <p ng-show="selectedToppings.length > 0">Toppings: {{selectedToppings.join(', ')}}</p>
+                <p>Total: ${{calculateTotal()}}</p>
+            </div>
+
+            <button class="btn-prev" ng-click="prevStep()">Back to Menu</button>
+            <button class="btn-next" ng-click="nextStep()">Review Order</button>
+        </div>
+
+        <div ng-show="currentStep === 3">
+            <h1>Review Your Order</h1>
+            <div class="order-details">
+                <h3>{{selectedPizza.name}} - {{selectedSize.name}}</h3>
+                <p ng-show="selectedToppings.length > 0">With: {{selectedToppings.join(', ')}}</p>
+                <p><strong>Total: ${{calculateTotal()}}</strong></p>
+                
+                <div class="delivery-info">
+                    <h3>Delivery Information</h3>
+                    <input type="text" ng-model="customer.name" placeholder="Your Name">
+                    <input type="text" ng-model="customer.address" placeholder="Delivery Address">
+                    <input type="tel" ng-model="customer.phone" placeholder="Phone Number">
+                </div>
+            </div>
+
+            <button class="btn-prev" ng-click="prevStep()">Back to Customization</button>
+            <button class="btn-confirm" ng-click="placeOrder()">Place Order</button>
+        </div>
+
+        <div ng-show="currentStep === 4">
+            <h1>Order Confirmed!</h1>
+            <div class="confirmation">
+                <p>Thank you, {{customer.name}}!</p>
+                <p>Your {{selectedPizza.name}} pizza will be delivered to:</p>
+                <p>{{customer.address}}</p>
+                <p>We'll call you at {{customer.phone}} when it's on the way.</p>
+                <p>Your total is <strong>${{calculateTotal()}}</strong></p>
+                <p>Estimated delivery time: 30-45 minutes</p>
+            </div>
+            <button class="btn-home" ng-click="resetOrder()">Order Another Pizza</button>
+        </div>
+    </div>
+</body>
+</html>
